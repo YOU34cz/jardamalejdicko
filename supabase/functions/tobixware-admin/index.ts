@@ -312,7 +312,7 @@ async function handle(request: Request): Promise<unknown> {
     return await rpc("tobixware_admin_create_user", {
       p_session_token: token,
       p_username: requiredString(body.username, "username", 32),
-      p_invite_code: requiredString(body.inviteCode, "invite code", 128),
+      p_invite_code: optionalString(body.inviteCode, "invite code", 64),
     });
   }
 
