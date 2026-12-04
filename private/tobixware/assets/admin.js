@@ -89,7 +89,8 @@ function badge(text, kind = "") {
 }
 
 function settingsButton(onClick, label = "Open settings") {
-  const control = button("⚙", "icon-button", onClick);
+  const control = button("", "icon-button", onClick);
+  control.append(element("span", "settings-glyph"));
   control.setAttribute("aria-label", label);
   control.title = label;
   return control;
@@ -293,43 +294,16 @@ function createInviteDialog() {
   });
 }
 
-function createKeyDialog() {
-  makeDialogForm({
-    title: "Create license key",
-    description: "The full key is returned once. Only its prefix and SHA-256 hash are stored in the database.",
-    submitText: "Generate key",
-    fields: [
-      { name: "label", label: "Label", maxLength: 120, placeholder: "Optional note or customer name" },
-      { name: "maxUsages", label: "Maximum uses", type: "number", required: true, min: 1, max: 100000, value: 1 },
-      { name: "expiresAt", label: "Expires at (optional)", type: "datetime-local" },
-    ],
-    onSubmit: async (values) => {
-      const result = ensureOk(await api("/admin/keys", {
-        method: "POST",
-        body: { label: values.label.trim(), maxUsages: Number(values.maxUsages), expiresAt: expiryForApi(values.expiresAt) },
-      }));
-      await loadPage("keys");
-      setNotice("License key created.", "success");
-      return {
-        secret: result.key,
-        secretTitle: "New license key",
-        secretDescription: "Save this key now. The database stores only its hash, so the complete key cannot be shown again.",
-      };
-    },
-  });
-}
-
 async function showOverview() {
   const summary = await api("/admin/summary");
-  content.append(heading("Overview", "Account and license totals."));
+  content.append(heading("Overview", "Account and invite access."));
   const stats = element("div", "stat-grid");
   const entries = [
     ["Total users", summary.total_users],
     ["Active users", summary.active_users],
     ["Banned users", summary.banned_users],
-    ["Licensed users", summary.licensed_users],
     ["Active invite codes", summary.active_invite_codes],
-    ["Active license keys", summary.active_keys],
+    ["Lifetime accounts", summary.lifetime_users],
   ];
   for (const [label, value] of entries) {
     const card = element("div", "stat-card");
@@ -393,22 +367,13 @@ function openUserSettings(user) {
       runSettingsAction(`/admin/users/${user.id}/reset-device`, {}, `Device lock cleared for ${user.username}.`);
     }));
   }
-  if (Number(user.license_count) > 0) {
-    const enable = !user.license_active;
-    controls.push(button(enable ? "Restore license" : "Revoke license", enable ? "secondary-button" : "quiet-button", () => {
-      if (!window.confirm(`${enable ? "Restore" : "Revoke"} ${user.username}'s license access?`)) return;
-      runSettingsAction(`/admin/users/${user.id}/license/${enable ? "enable" : "disable"}`, {},
-        `License access ${enable ? "restored" : "revoked"} for ${user.username}.`);
-    }));
-  }
-
   openSettingsDialog(`Account · ${user.username}`, "Account information and management actions.", [
     ["User ID", `#${user.id}`],
     ["Account type", user.is_admin ? "Admin" : "User"],
     ["Status", accountState],
     ["Ban reason", user.ban_reason || "—"],
     ["Invite code", user.invite_code || "—"],
-    ["License", user.license_active ? `Active · ${user.license_count} redemption(s)` : `Inactive · ${user.license_count} redemption(s)`],
+    ["Product access", user.lifetime_access ? "Lifetime access" : "No invite entitlement"],
     ["Registered devices", user.hwid_count ?? 0],
     ["Created", formatDate(user.created_at)],
     ["Last login", formatDate(user.last_login_at)],
@@ -436,7 +401,7 @@ async function showUsers() {
   const table = element("table");
   const thead = element("thead");
   const tr = element("tr");
-  for (const label of ["ID", "Account", "Status", "License", "Invite code", "Settings"]) tr.append(element("th", "", label));
+  for (const label of ["ID", "Account", "Status", "Access", "Invite code", "Settings"]) tr.append(element("th", "", label));
   thead.append(tr);
   const tbody = element("tbody");
   const data = Array.isArray(users) ? users : [];
@@ -459,9 +424,9 @@ async function showUsers() {
       row.append(cell(`#${user.id}`), cell(user.username));
       const status = element("td");
       status.append(user.is_banned ? badge("Banned", "banned") : user.is_active ? badge("Active", "active") : badge("Disabled"));
-      const license = element("td");
-      license.append(user.license_active ? badge("Active", "active") : badge("Inactive"));
-      row.append(status, license, cell(user.invite_code || "—"));
+      const access = element("td");
+      access.append(user.lifetime_access ? badge("Lifetime", "active") : badge("No invite"));
+      row.append(status, access, cell(user.invite_code || "—"));
       const settings = element("td", "settings-cell");
       settings.append(settingsButton(() => openUserSettings(user), `Settings for ${user.username}`));
       row.append(settings);
@@ -549,48 +514,6 @@ function openInviteSettings(invite) {
   ], controls);
 }
 
-async function showKeys() {
-  const keys = await api("/admin/keys");
-  const create = button("Generate license key", "primary-button", createKeyDialog);
-  content.append(heading("License keys", "Create and revoke keys. The full value is revealed only once.", create));
-  const notice = element("p", "notice");
-  notice.id = "page-notice";
-  content.append(notice);
-  const rows = (Array.isArray(keys) ? keys : []).map((key) => {
-    const row = element("tr");
-    row.append(cell(key.key_prefix, key.label || "No label"), cell(key.creator || "—"), cell(`${key.usages}/${key.max_usages}`));
-    const settings = element("td", "settings-cell");
-    settings.append(settingsButton(() => openKeySettings(key), `Settings for key ${key.key_prefix}`));
-    row.append(settings);
-    return row;
-  });
-  content.append(makePanel("Issued keys", "Open settings for dates, status, and actions. Full key values are never listed.", rows,
-    ["Key / label", "Created by", "Usage", "Settings"]));
-}
-
-function keyStatus(key) {
-  if (key.disabled) return "Disabled";
-  if (key.expires_at && new Date(key.expires_at).getTime() <= Date.now()) return "Expired";
-  return "Enabled";
-}
-
-function openKeySettings(key) {
-  const isDisabled = Boolean(key.disabled);
-  const control = button(isDisabled ? "Enable key" : "Disable key", isDisabled ? "secondary-button" : "danger-button", () => {
-    if (!window.confirm(`${isDisabled ? "Enable" : "Disable"} license key ${key.key_prefix}?`)) return;
-    runSettingsAction(`/admin/keys/${key.id}/${isDisabled ? "enable" : "disable"}`, {}, `Key ${key.key_prefix} updated.`);
-  });
-  openSettingsDialog(`License key · ${key.key_prefix}`, "License key details and controls. The full value is only shown when generated.", [
-    ["Key prefix", key.key_prefix],
-    ["Label", key.label || "—"],
-    ["Created by", key.creator || "Unknown"],
-    ["Usage", `${key.usages}/${key.max_usages}`],
-    ["Created", formatDate(key.created_at)],
-    ["Expires", formatDate(key.expires_at)],
-    ["State", keyStatus(key)],
-  ], [control]);
-}
-
 async function loadPage(page) {
   currentPage = page;
   for (const tab of tabs) {
@@ -604,7 +527,6 @@ async function loadPage(page) {
     else if (page === "users") await showUsers();
     else if (page === "bans") await showBans();
     else if (page === "invites") await showInvites();
-    else if (page === "keys") await showKeys();
     else throw new Error("Unknown admin section.");
   } catch (error) {
     content.replaceChildren(heading("Unable to load this section", "The server did not return the requested data."));

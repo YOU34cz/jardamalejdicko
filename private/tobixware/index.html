@@ -16,40 +16,35 @@
         <img class="brand-logo-small" src="assets/tobixware-logo.png" alt="">
         <div><strong>TOBIXWARE</strong><span>Tobixware software</span></div>
       </div>
-      <div class="topbar-right">
-        <span id="admin-identity" class="identity">Loading…</span>
-        <button id="sign-out" class="quiet-button" type="button">Sign out</button>
-      </div>
-    </header>
-
-    <div class="layout">
-      <nav class="sidebar" aria-label="Admin sections">
+      <nav class="primary-nav" aria-label="Admin sections">
         <button class="tab-button" type="button" data-page="overview" aria-label="Overview" title="Overview" aria-current="page">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="tab-icon icon-overview" aria-hidden="true"></span>
           <span class="tab-label">Overview</span>
         </button>
         <button class="tab-button" type="button" data-page="users" aria-label="Users" title="Users">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M16 5.2a3.1 3.1 0 0 1 0 5.9M17 14.2a5.2 5.2 0 0 1 4.2 5.1"/></svg>
+          <span class="tab-icon icon-users" aria-hidden="true"></span>
           <span class="tab-label">Users</span>
         </button>
         <button class="tab-button" type="button" data-page="bans" aria-label="Ban management" title="Ban management">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+          <span class="tab-icon icon-bans" aria-hidden="true"></span>
           <span class="tab-label">Bans</span>
         </button>
         <button class="tab-button" type="button" data-page="invites" aria-label="Invite codes" title="Invite codes">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6V5Z"/><path d="M13 5v2m0 4v2m0 4v2"/></svg>
+          <span class="tab-icon icon-invites" aria-hidden="true"></span>
           <span class="tab-label">Invite codes</span>
         </button>
-        <button class="tab-button" type="button" data-page="keys" aria-label="License keys" title="License keys">
-          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9m-3 0v3m-3-3v2"/></svg>
-          <span class="tab-label">License keys</span>
-        </button>
       </nav>
+      <div class="topbar-right">
+        <span id="admin-identity" class="identity">Loading…</span>
+        <button id="sign-out" class="quiet-button" type="button" aria-label="Sign out">
+          <span class="inline-icon icon-signout" aria-hidden="true"></span><span class="sign-out-label">Sign out</span>
+        </button>
+      </div>
+    </header>
 
-      <main id="content" class="content" tabindex="-1">
-        <div class="loading">Checking your admin session…</div>
-      </main>
-    </div>
+    <main id="content" class="content" tabindex="-1">
+      <div class="loading">Checking your admin session…</div>
+    </main>
   </div>
 
   <dialog id="action-dialog" class="dialog" aria-labelledby="dialog-title"></dialog>

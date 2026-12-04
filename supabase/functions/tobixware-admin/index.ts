@@ -341,15 +341,6 @@ async function handle(request: Request): Promise<unknown> {
       p_user_id: positiveId(match[1]),
     });
   }
-  match = /^\/admin\/users\/([1-9][0-9]{0,15})\/license\/(enable|disable)$/.exec(route);
-  if (method === "POST" && match) {
-    return await rpc("tobixware_admin_set_user_license", {
-      p_session_token: token,
-      p_user_id: positiveId(match[1]),
-      p_enabled: match[2] === "enable",
-    });
-  }
-
   if (method === "GET" && route === "/admin/invites") {
     return await rpc("tobixware_admin_list_invites", { p_session_token: token });
   }
@@ -367,27 +358,6 @@ async function handle(request: Request): Promise<unknown> {
     return await rpc("tobixware_admin_set_invite_disabled", {
       p_session_token: token,
       p_invite_id: positiveId(match[1]),
-      p_disabled: match[2] === "disable",
-    });
-  }
-
-  if (method === "GET" && route === "/admin/keys") {
-    return await rpc("tobixware_admin_list_keys", { p_session_token: token });
-  }
-  if (method === "POST" && route === "/admin/keys") {
-    const body = await readJson(request);
-    return await rpc("tobixware_admin_create_key", {
-      p_session_token: token,
-      p_label: optionalString(body.label, "key label", 120),
-      p_max_usages: positiveInteger(body.maxUsages, "usage limit", 100_000),
-      p_expires_at: optionalExpiry(body.expiresAt),
-    });
-  }
-  match = /^\/admin\/keys\/([1-9][0-9]{0,15})\/(enable|disable)$/.exec(route);
-  if (method === "POST" && match) {
-    return await rpc("tobixware_admin_set_key_disabled", {
-      p_session_token: token,
-      p_key_id: positiveId(match[1]),
       p_disabled: match[2] === "disable",
     });
   }
