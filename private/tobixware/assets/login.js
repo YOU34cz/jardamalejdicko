@@ -25,7 +25,7 @@ form.addEventListener("submit", async (event) => {
   if (!form.reportValidity()) return;
 
   submitButton.disabled = true;
-  showMessage("Verifying your account…");
+  showMessage("");
   try {
     const result = await api("/login", {
       method: "POST",
@@ -36,7 +36,6 @@ form.addEventListener("submit", async (event) => {
     }
     sessionStorage.setItem(TOKEN_KEY, result.session_token);
     passwordInput.value = "";
-    showMessage("Signed in. Opening the admin panel…", "success");
     window.location.replace(portalRootPath());
   } catch (error) {
     passwordInput.value = "";

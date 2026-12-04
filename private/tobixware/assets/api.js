@@ -29,7 +29,7 @@ export async function api(route, options = {}) {
       redirect: "error",
     });
   } catch {
-    throw new Error("Tobixware's API could not be reached. The tobixware-admin Supabase function may not be deployed, or this site's origin may be missing from its CORS allowlist.");
+    throw new Error("Login service unavailable.");
   }
 
   let payload;
