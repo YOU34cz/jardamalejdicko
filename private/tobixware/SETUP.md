@@ -50,6 +50,7 @@ The portal accepts only admin accounts. Use username `admin` and the existing pa
 - The database stores only a SHA-256 hash of each admin session token and license key. Generated account passwords and full license keys are shown once.
 - Admin pages return no password hashes or full HWID hashes. HWIDs are masked to the last 8 hash characters in the panel.
 - User bans disable the account and revoke existing loader and portal sessions. Unbanning restores the account's active state from immediately before the ban. Admins can also clear a user's HWID binding; the next successful loader login will bind a device again.
+- Admins can generate invite codes or supply a unique custom value (4–64 letters, numbers, underscores, or hyphens). Creator attribution is taken from the verified admin session, and the panel lists the creator, usage count, dates, and enabled state.
 - The native loader registers only with an available invite code. Its sign-in and registration traffic goes through the Edge Function; database RPCs validate sessions and enforce IP-based attempt limits. License redemption is checked and recorded by SQL in the authenticated user session.
 - The loader stores auto-sign-in credentials encrypted with Windows DPAPI for the current Windows user under `%LOCALAPPDATA%\\TobixCheat\\creds.bin`. Rebuild and distribute the Release x64 executable after native loader changes.
 - The portal uses no third-party scripts or fonts and builds tables with text nodes rather than inserting user-controlled HTML.

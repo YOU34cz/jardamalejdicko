@@ -357,6 +357,7 @@ async function handle(request: Request): Promise<unknown> {
     const body = await readJson(request);
     return await rpc("tobixware_admin_create_invite", {
       p_session_token: token,
+      p_code: optionalString(body.code, "invite code", 64),
       p_max_usages: positiveInteger(body.maxUsages, "usage limit", 10_000),
       p_expires_at: optionalExpiry(body.expiresAt),
     });
