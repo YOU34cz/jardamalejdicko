@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nemtuafovspocdlifynz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <title>Tobixware · Admin</title>
+  <link rel="stylesheet" href="assets/portal.css">
+  <script type="module" src="assets/admin.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">T</div>
+        <div><strong>TOBIXWARE</strong><span>Control panel</span></div>
+      </div>
+      <div class="topbar-right">
+        <span id="admin-identity" class="identity">Checking admin session…</span>
+        <button id="sign-out" class="quiet-button" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar" aria-label="Admin sections">
+        <span class="side-label">Management</span>
+        <button class="tab-button" type="button" data-page="overview" aria-current="page"><span class="tab-icon" aria-hidden="true">◫</span>Overview</button>
+        <button class="tab-button" type="button" data-page="users"><span class="tab-icon" aria-hidden="true">♙</span>Users</button>
+        <button class="tab-button" type="button" data-page="invites"><span class="tab-icon" aria-hidden="true">⌁</span>Invite codes</button>
+        <button class="tab-button" type="button" data-page="keys"><span class="tab-icon" aria-hidden="true">⌘</span>License keys</button>
+        <button class="tab-button" type="button" data-page="hwids"><span class="tab-icon" aria-hidden="true">▣</span>HWID locks</button>
+        <button class="tab-button" type="button" data-page="audit"><span class="tab-icon" aria-hidden="true">≡</span>Audit log</button>
+      </nav>
+
+      <main id="content" class="content" tabindex="-1">
+        <div class="loading">Checking your admin session…</div>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="action-dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="secret-dialog" class="dialog" aria-labelledby="secret-title"></dialog>
+</body>
+</html>

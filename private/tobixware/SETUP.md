@@ -1,0 +1,46 @@
+# Tobixware admin portal
+
+The portal lives at `/private/tobixware/`; its sign-in page is `/private/tobixware/login/`. It is designed for the existing TobixCheat Supabase schema and the `admin` account with ID `1`.
+
+## Deploy the database changes
+
+The migration expects the existing `public.users`, `public.user_hwids`, `public.invite_codes`, and `public.auth_sessions` tables. Run the existing TobixCheat base setup first if those tables or the `admin` row do not exist. Then run `supabase/migrations/20261204150000_tobixware_admin_portal.sql` in the Supabase SQL Editor.
+
+The migration adds admin and ban fields, short-lived portal sessions, login throttling, audit records, license-key records, and server-side RPCs. Browser roles cannot read the admin tables or execute the admin RPCs. The only admin account it enables is `id = 1, username = admin`.
+
+## Deploy the Edge Function
+
+Install and authenticate the Supabase CLI, then run:
+
+```powershell
+supabase functions deploy tobixware-admin --project-ref nemtuafovspocdlifynz
+```
+
+Supabase injects the project URL and secret API key into Edge Functions. The function uses that key only on the server to call RPCs; it is never included in the website files. The function's gateway JWT check is disabled because this portal uses its own random session tokens. The function verifies the session on every admin request, and the database RPCs independently require an active admin session.
+
+The default CORS allowlist includes the GitHub Pages origin and `benedikt.cc`. If the site uses a different origin, set the exact origins as a Supabase Edge Function secret before deployment:
+
+```powershell
+supabase secrets set TOBIXWARE_ALLOWED_ORIGINS="https://you34cz.github.io,https://benedikt.cc" --project-ref nemtuafovspocdlifynz
+```
+
+Replace those values with the actual site origins if needed. Do not include URL paths or a trailing slash.
+
+## Publish and sign in
+
+Publish the repository with GitHub Pages as usual. The route is available at:
+
+- `https://you34cz.github.io/jardamalejdicko/private/tobixware/login/` on the default GitHub Pages project domain, or
+- `https://benedikt.cc/private/tobixware/login/` when using that custom domain.
+
+The portal accepts only admin accounts. Use username `admin` and the existing password for the admin row. If the initial password was lost, reset it through a trusted database administrator before signing in.
+
+## Security notes
+
+- `private` is a URL folder name, not access control. The admin API and every database operation enforce authorization on the server.
+- The browser stores the opaque 12-hour session token in `sessionStorage` only. Passwords are sent over HTTPS and are never saved in browser storage.
+- The database stores only a SHA-256 hash of each admin session token and license key. Generated account passwords and full license keys are shown once.
+- Admin pages return no password hashes or full HWID hashes. HWIDs are masked to the last 8 hash characters in the panel.
+- User bans disable the account and revoke existing loader and portal sessions. Unbanning restores the account's active state from immediately before the ban. Admins can also clear a user's HWID binding; the next successful loader login will bind a device again.
+- The portal uses no third-party scripts or fonts and builds tables with text nodes rather than inserting user-controlled HTML.
+- Privileged keys, database passwords, and JWT signing secrets must stay out of this repository. Any privileged credentials previously pasted into chat should be rotated in Supabase before deploying.

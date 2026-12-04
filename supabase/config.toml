@@ -1,0 +1,6 @@
+project_id = "nemtuafovspocdlifynz"
+
+[functions.tobixware-admin]
+# This function accepts a short-lived custom Tobixware session token instead
+# of a Supabase Auth JWT. The handler and every privileged SQL RPC validate it.
+verify_jwt = false
