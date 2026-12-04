@@ -4,16 +4,22 @@ The portal lives at `/private/tobixware/`; its sign-in page is `/private/tobixwa
 
 ## Deploy the database changes
 
-The migration expects the existing `public.users`, `public.user_hwids`, `public.invite_codes`, and `public.auth_sessions` tables. Run the existing TobixCheat base setup first if those tables or the `admin` row do not exist. Then run `supabase/migrations/20261204150000_tobixware_admin_portal.sql` in the Supabase SQL Editor.
+The migrations expect the existing `public.users`, `public.user_hwids`, `public.invite_codes`, and `public.auth_sessions` tables. Run the TobixCheat base setup first if those tables or the `admin` row do not exist. Apply all repository migrations in order with the Supabase CLI:
 
-The migration adds admin and ban fields, short-lived portal sessions, login throttling, audit records, license-key records, and server-side RPCs. Browser roles cannot read the admin tables or execute the admin RPCs. The only admin account it enables is `id = 1, username = admin`.
+```powershell
+npm.cmd install
+npx.cmd supabase login
+npx.cmd supabase db push --remote=nemtuafovspocdlifynz
+```
+
+The migrations add admin and ban fields, short-lived portal sessions, login and registration throttling, audit records, license keys and user entitlements, and server-side RPCs. Browser roles cannot read protected tables or execute privileged RPCs. The only admin account enabled by the portal migration is `id = 1, username = admin`.
 
 ## Deploy the Edge Function
 
 Install and authenticate the Supabase CLI, then run:
 
 ```powershell
-supabase functions deploy tobixware-admin --project-ref nemtuafovspocdlifynz
+npx.cmd supabase functions deploy tobixware-admin --remote=nemtuafovspocdlifynz --use-api --no-verify-jwt
 ```
 
 If the login page reports that the API cannot be reached, check the deployed function list in Supabase first. A `404 Requested function was not found` response means `tobixware-admin` has not been deployed to this project yet; the browser can surface that preflight failure as a generic network/CORS error.
@@ -44,5 +50,7 @@ The portal accepts only admin accounts. Use username `admin` and the existing pa
 - The database stores only a SHA-256 hash of each admin session token and license key. Generated account passwords and full license keys are shown once.
 - Admin pages return no password hashes or full HWID hashes. HWIDs are masked to the last 8 hash characters in the panel.
 - User bans disable the account and revoke existing loader and portal sessions. Unbanning restores the account's active state from immediately before the ban. Admins can also clear a user's HWID binding; the next successful loader login will bind a device again.
+- The native loader registers only with an available invite code. Its sign-in and registration traffic goes through the Edge Function; database RPCs validate sessions and enforce IP-based attempt limits. License redemption is checked and recorded by SQL in the authenticated user session.
+- The loader stores auto-sign-in credentials encrypted with Windows DPAPI for the current Windows user under `%LOCALAPPDATA%\\TobixCheat\\creds.bin`. Rebuild and distribute the Release x64 executable after native loader changes.
 - The portal uses no third-party scripts or fonts and builds tables with text nodes rather than inserting user-controlled HTML.
 - Privileged keys, database passwords, and JWT signing secrets must stay out of this repository. Any privileged credentials previously pasted into chat should be rotated in Supabase before deploying.

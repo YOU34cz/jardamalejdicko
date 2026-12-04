@@ -317,6 +317,7 @@ async function showOverview() {
     ["Total users", summary.total_users],
     ["Active users", summary.active_users],
     ["Banned users", summary.banned_users],
+    ["Licensed users", summary.licensed_users],
     ["Active invite codes", summary.active_invite_codes],
     ["Active license keys", summary.active_keys],
     ["Known devices", summary.devices],
@@ -362,7 +363,7 @@ async function showUsers() {
   const table = element("table");
   const thead = element("thead");
   const tr = element("tr");
-  for (const label of ["ID", "Account", "Status", "Invite / devices", "Created / last login", "Actions"]) tr.append(element("th", "", label));
+  for (const label of ["ID", "Account", "Status", "License", "Invite / devices", "Created / last login", "Actions"]) tr.append(element("th", "", label));
   thead.append(tr);
   const tbody = element("tbody");
   const data = Array.isArray(users) ? users : [];
@@ -374,7 +375,7 @@ async function showUsers() {
     if (!filtered.length) {
       const empty = element("tr");
       const td = element("td", "empty-state", query ? "No matching accounts." : "No user accounts.");
-      td.colSpan = 6;
+      td.colSpan = 7;
       empty.append(td);
       tbody.append(empty);
       return;
@@ -386,7 +387,12 @@ async function showUsers() {
       const status = element("td");
       status.append(user.is_banned ? badge("Banned", "banned") : user.is_active ? badge("Active", "active") : badge("Disabled"));
       if (user.ban_reason) status.append(element("span", "cell-secondary", user.ban_reason));
-      row.append(status, cell(user.invite_code || "—", `${user.hwid_count ?? 0} device(s)`),
+      const license = element("td");
+      license.append(user.license_active ? badge("Active", "active") : badge("Inactive"));
+      if (user.license_count > 0) {
+        license.append(element("span", "cell-secondary", `${user.license_count} key redemption(s)`));
+      }
+      row.append(status, license, cell(user.invite_code || "—", `${user.hwid_count ?? 0} device(s)`),
         cell(formatDate(user.created_at), `Last login: ${formatDate(user.last_login_at)}`));
 
       const controls = [];
@@ -397,7 +403,8 @@ async function showUsers() {
       } else {
         controls.push(button("Ban", "danger-button", () => {
           if (!window.confirm(`Ban ${user.username} and revoke their active sessions?`)) return;
-          const reason = window.prompt("Ban reason (optional):", "") ?? "";
+          const reason = window.prompt("Ban reason (optional):", "");
+          if (reason === null) return;
           void performAction(`/admin/users/${user.id}/ban`, { reason }, `${user.username} was banned.`);
         }, { disabled: Boolean(user.is_admin && user.username === identity.dataset.username) }));
       }
@@ -420,6 +427,15 @@ async function showUsers() {
           void performAction(`/admin/users/${user.id}/reset-device`, {}, `Device lock cleared for ${user.username}.`);
         }));
       }
+      if (user.license_count > 0) {
+        const enable = !user.license_active;
+        controls.push(button(enable ? "Restore license" : "Revoke license", enable ? "secondary-button" : "quiet-button", () => {
+          const verb = enable ? "restore" : "revoke";
+          if (!window.confirm(`${verb[0].toUpperCase()}${verb.slice(1)} ${user.username}'s license access?`)) return;
+          void performAction(`/admin/users/${user.id}/license/${enable ? "enable" : "disable"}`, {},
+            `License access ${enable ? "restored" : "revoked"} for ${user.username}.`);
+        }));
+      }
       row.append(actionCell(controls));
       tbody.append(row);
     }
@@ -430,6 +446,32 @@ async function showUsers() {
   tableWrap.append(table);
   panel.append(panelHead, tableWrap);
   content.append(panel);
+}
+
+async function showBans() {
+  const users = await api("/admin/users");
+  const banned = (Array.isArray(users) ? users : []).filter((user) => user.is_banned);
+  content.append(heading("Ban management", "Review banned accounts and restore access when appropriate."));
+  const notice = element("p", "notice");
+  notice.id = "page-notice";
+  content.append(notice);
+
+  const rows = banned.map((user) => {
+    const row = element("tr");
+    const restore = button("Unban", "secondary-button", () => {
+      if (!window.confirm(`Unban ${user.username} and restore their pre-ban account status?`)) return;
+      void performAction(`/admin/users/${user.id}/unban`, {}, `${user.username} was unbanned.`);
+    });
+    row.append(
+      cell(`#${user.id}`),
+      cell(user.username, user.is_admin ? "Administrator" : "User account"),
+      cell(user.ban_reason || "No reason recorded", `Created ${formatDate(user.created_at)}`),
+      actionCell([restore]),
+    );
+    return row;
+  });
+  content.append(makePanel("Banned accounts", `${banned.length} banned account(s) in the latest 500 users.`, rows,
+    ["ID", "Account", "Ban reason", "Actions"], "No users are currently banned."));
 }
 
 async function showInvites() {
@@ -534,6 +576,7 @@ async function loadPage(page) {
     content.replaceChildren();
     if (page === "overview") await showOverview();
     else if (page === "users") await showUsers();
+    else if (page === "bans") await showBans();
     else if (page === "invites") await showInvites();
     else if (page === "keys") await showKeys();
     else if (page === "hwids") await showHwids();

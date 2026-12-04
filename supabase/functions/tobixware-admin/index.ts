@@ -244,6 +244,45 @@ async function handle(request: Request): Promise<unknown> {
     });
   }
 
+  if (method === "POST" && route === "/loader/register") {
+    const body = await readJson(request);
+    const username = requiredString(body.username, "username", 32);
+    const password = requiredString(body.password, "password", 72);
+    const inviteCode = requiredString(body.inviteCode, "invite code", 128);
+    // Supabase's edge proxy supplies the caller address. Hash it before passing
+    // it to SQL; no raw IP address is stored in the registration throttle table.
+    const attemptKey = await sha256Hex(`loader-register|${clientAddress(request)}`);
+    const result = await rpc("tobixware_register_user", {
+      p_username: username,
+      p_password: password,
+      p_invite_code: inviteCode,
+      p_attempt_key: attemptKey,
+    });
+    if (result && typeof result === "object" && (result as Record<string, unknown>).code === "rate_limited") {
+      throw new HttpError(429, "Too many registration attempts. Try again later.");
+    }
+    return result;
+  }
+
+  if (method === "POST" && route === "/loader/login") {
+    const body = await readJson(request);
+    const username = requiredString(body.username, "username", 32);
+    const password = requiredString(body.password, "password", 72);
+    const hwidHash = requiredString(body.hwidHash, "device identifier", 64);
+    if (!/^[0-9a-f]{64}$/.test(hwidHash)) {
+      throw new HttpError(400, "Invalid device identifier.");
+    }
+    // Limit by the proxy-observed source IP so callers cannot bypass the
+    // database throttle by cycling through arbitrary usernames.
+    const attemptKey = await sha256Hex(`loader-login|${clientAddress(request)}`);
+    return await rpc("tobixware_loader_login", {
+      p_username: username,
+      p_password: password,
+      p_hwid_hash: hwidHash,
+      p_attempt_key: attemptKey,
+    });
+  }
+
   if (method === "GET" && route === "/session") {
     const token = sessionToken(request);
     const result = await rpc("tobixware_verify_admin_session", { p_session_token: token });
@@ -298,6 +337,14 @@ async function handle(request: Request): Promise<unknown> {
     return await rpc("tobixware_admin_reset_user_devices", {
       p_session_token: token,
       p_user_id: positiveId(match[1]),
+    });
+  }
+  match = /^\/admin\/users\/([1-9][0-9]{0,15})\/license\/(enable|disable)$/.exec(route);
+  if (method === "POST" && match) {
+    return await rpc("tobixware_admin_set_user_license", {
+      p_session_token: token,
+      p_user_id: positiveId(match[1]),
+      p_enabled: match[2] === "enable",
     });
   }
 
