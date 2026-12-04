@@ -19,6 +19,8 @@ const DEFAULT_ORIGINS = [
   "https://you34cz.github.io",
   "https://benedikt.cc",
   "https://www.benedikt.cc",
+  "https://jardamalejdicko.lol",
+  "https://www.jardamalejdicko.lol",
 ];
 const ALLOWED_ORIGINS = new Set(
   (Deno.env.get("TOBIXWARE_ALLOWED_ORIGINS") ?? DEFAULT_ORIGINS.join(","))
