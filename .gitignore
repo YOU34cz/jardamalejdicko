@@ -1,0 +1,6 @@
+# Supabase local credentials and generated state
+supabase/functions/.env
+supabase/.temp/
+.env
+.env.*
+!.env.example
