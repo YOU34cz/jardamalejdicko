@@ -15,6 +15,7 @@ function getServiceKey(): string {
 
 const SERVICE_KEY = getServiceKey();
 const DEFAULT_ORIGINS = [
+  "https://jardamalejdicko.vercel.app",
   "https://you34cz.github.io",
   "https://benedikt.cc",
   "https://www.benedikt.cc",

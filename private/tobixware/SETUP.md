@@ -20,10 +20,10 @@ If the login page reports that the API cannot be reached, check the deployed fun
 
 Supabase injects the project URL and secret API key into Edge Functions. The function uses that key only on the server to call RPCs; it is never included in the website files. The function's gateway JWT check is disabled because this portal uses its own random session tokens. The function verifies the session on every admin request, and the database RPCs independently require an active admin session.
 
-The default CORS allowlist includes the GitHub Pages origin and `benedikt.cc`. If the site uses a different origin, set the exact origins as a Supabase Edge Function secret before deployment:
+The default CORS allowlist includes `https://jardamalejdicko.vercel.app`, the GitHub Pages origin, and `benedikt.cc`. If the site uses a different origin, set the exact origins as a Supabase Edge Function secret before deployment:
 
 ```powershell
-supabase secrets set TOBIXWARE_ALLOWED_ORIGINS="https://you34cz.github.io,https://benedikt.cc" --project-ref nemtuafovspocdlifynz
+supabase secrets set TOBIXWARE_ALLOWED_ORIGINS="https://jardamalejdicko.vercel.app,https://you34cz.github.io,https://benedikt.cc,https://www.benedikt.cc" --project-ref nemtuafovspocdlifynz
 ```
 
 Replace those values with the actual site origins if needed. Do not include URL paths or a trailing slash.
