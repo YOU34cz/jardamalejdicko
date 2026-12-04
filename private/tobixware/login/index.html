@@ -5,32 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nemtuafovspocdlifynz.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-  <title>Tobixware · Admin sign in</title>
+  <title>Sign in</title>
   <link rel="stylesheet" href="../assets/portal.css">
   <script type="module" src="../assets/login.js"></script>
 </head>
 <body>
   <main class="login-shell">
-    <section class="login-card" aria-labelledby="login-title">
-      <div class="brand-mark">
-        <img class="brand-logo" src="../assets/tobixware-logo.png" alt="">
-        <div class="brand-caption">Tobixware software</div>
-      </div>
-      <h1 id="login-title">Admin sign in</h1>
-      <p class="login-copy">Sign in with the admin account to manage users, access codes, keys, and device locks.</p>
+    <section class="login-card" aria-label="Sign in">
       <form id="login-form" autocomplete="on">
         <div class="field">
-          <label for="username">Username</label>
-          <input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" required autofocus>
+          <input id="username" name="username" type="text" aria-label="Username" placeholder="Username" autocomplete="username" minlength="3" maxlength="32" required autofocus>
         </div>
         <div class="field">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required>
+          <input id="password" name="password" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" minlength="8" maxlength="72" required>
         </div>
-        <button id="login-submit" class="primary-button login-submit" type="submit">Sign in securely</button>
+        <button id="login-submit" class="primary-button login-submit" type="submit">Sign in</button>
         <p id="login-message" class="form-message" role="status" aria-live="polite"></p>
       </form>
-      <p class="login-footnote">Admin access is verified by the server. Sessions expire after 12 hours and are revoked when you sign out.</p>
     </section>
   </main>
 </body>
