@@ -566,7 +566,9 @@ async function boot() {
   }
   try {
     const session = await api("/session");
-    if (!session?.ok || !session.is_admin) throw new Error("This account does not have admin access.");
+    // The database RPC only returns ok=true after verifying the user is an
+    // active, unbanned admin. It intentionally does not expose is_admin.
+    if (!session?.ok) throw new Error("This admin session is no longer valid.");
     identity.textContent = `Administrator · ${session.username}`;
     identity.dataset.username = session.username;
     await loadPage("overview");
