@@ -1,28 +1,47 @@
 :root {
   color-scheme: dark;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #090a0d;
+  background: #090909;
   color: #f4f5f7;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --surface: #111318;
-  --surface-raised: #171a20;
-  --line: #272b34;
-  --muted: #9298a5;
-  --accent: #cfd4dc;
+  --surface: #111111;
+  --surface-raised: #1b1b1b;
+  --line: #292929;
+  --muted: #a3a3a3;
+  --accent: #ededed;
   --danger: #ff6b73;
   --success: #77d7a1;
 }
 
 * { box-sizing: border-box; }
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: hidden;
+  background: #090909;
+}
+
+body::before, body::after { position: fixed; z-index: 0; pointer-events: none; content: ""; }
+body::before {
+  inset: 0;
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(119, 133, 158, .12), transparent 34rem),
-    radial-gradient(ellipse at 100% 100%, rgba(88, 98, 119, .09), transparent 30rem),
-    #090a0d;
+    radial-gradient(circle at 91% 14%, rgba(255,255,255,.035) 0 58px, transparent 59px),
+    radial-gradient(circle at 12% 28%, transparent 0 164px, rgba(255,255,255,.065) 165px 166px, transparent 167px),
+    radial-gradient(circle at 112% 76%, transparent 0 236px, rgba(255,255,255,.055) 237px 238px, transparent 239px),
+    linear-gradient(167deg, transparent 8.5%, rgba(255,255,255,.055) 8.6%, transparent 8.75%),
+    linear-gradient(348deg, transparent 18%, rgba(255,255,255,.045) 18.1%, transparent 18.25%);
+}
+body::after {
+  left: 24px;
+  bottom: 0;
+  width: 132px;
+  height: 48px;
+  background: rgba(255,255,255,.035);
+  clip-path: polygon(0 0, 100% 72%, 12% 100%);
 }
 
 button, input, select { font: inherit; }
@@ -125,6 +144,43 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .secret-value { display: block; width: 100%; margin-top: 13px; padding: 12px; border: 1px solid #383e49; border-radius: 7px; background: #090a0d; color: white; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; user-select: all; }
 .copy-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .loading { padding: 38px; color: var(--muted); font-size: 12px; text-align: center; }
+
+/* Keep the admin portal in the same restrained black, charcoal, and white palette as the loader. */
+.login-shell, .app-shell { position: relative; z-index: 1; }
+.login-shell { padding: 28px 20px; }
+.login-card {
+  width: min(100%, 400px);
+  padding: 24px 26px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.brand-mark { flex-direction: column; justify-content: center; gap: 8px; margin-bottom: 27px; text-align: center; }
+.brand-logo { display: block; width: 82px; height: 82px; border-radius: 4px; object-fit: cover; }
+.brand-mark .brand-caption { margin: 0; color: #e4e4e4; font-size: 13px; }
+.login-card h1 { text-align: center; }
+.login-copy { text-align: center; }
+.field label { color: #e1e1e1; }
+.field input, .field select, .search-input {
+  border-color: #292929;
+  border-radius: 6px;
+  background: #1b1b1b;
+}
+.field input:focus, .field select:focus, .search-input:focus {
+  border-color: #777;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.08);
+}
+.primary-button { background: #ededed; color: #111; }
+.primary-button:hover { background: #fff; }
+.topbar { background: rgba(9,9,9,.93); }
+.topbar-brand .brand-logo-small { width: 34px; height: 34px; border-radius: 3px; object-fit: cover; }
+.sidebar { background: rgba(13,13,13,.72); }
+.tab-button[aria-current="page"] { border-color: #303030; background: #1b1b1b; }
+.stat-card { border-color: #292929; border-radius: 6px; background: linear-gradient(145deg, #151515, #101010); }
+.panel { border-color: #292929; border-radius: 6px; background: rgba(17,17,17,.92); }
+.dialog { border-color: #333; border-radius: 7px; background: #121212; }
+.secret-value { border-color: #333; border-radius: 5px; background: #090909; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }

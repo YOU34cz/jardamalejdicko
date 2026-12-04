@@ -29,7 +29,7 @@ export async function api(route, options = {}) {
       redirect: "error",
     });
   } catch {
-    throw new Error("Could not reach Tobixware. Check your connection and try again.");
+    throw new Error("Tobixware's API could not be reached. The tobixware-admin Supabase function may not be deployed, or this site's origin may be missing from its CORS allowlist.");
   }
 
   let payload;
@@ -45,6 +45,9 @@ export async function api(route, options = {}) {
     if (!window.location.pathname.includes("/login")) window.location.replace(`${root}login/`);
   }
   if (!response.ok) {
+    if (response.status === 404 || payload?.code === "NOT_FOUND") {
+      throw new Error("Tobixware's API endpoint was not found. Deploy the tobixware-admin Supabase function to this project.");
+    }
     throw new Error(typeof payload?.message === "string" ? payload.message : "The request could not be completed.");
   }
   return payload;
